@@ -671,7 +671,7 @@ While the macro is paused, the radio keeps running: screens refresh and the page
 The simulator runs the real firmware logic, but everything outside the radio is simulated or absent.
 
 - **RF and telemetry:** no RF module is connected. Telemetry exists only through `injectSPortFrame()` and `injectCrsfFrame()`.
-- **Bluetooth:** no real device. A device appears in a scan only with `simulator.advertizeBluetooth()`. ActiveLook glasses are drawn through `updateCanvasGlasses`.
+- **Bluetooth:** no real device. A device appears in a scan only with `simulator.advertizeBluetooth()`. ActiveLook glasses are drawn through `updateCanvasGlasses`. On the angle sensor page the scan finds three simulated SAM-020 sensors (`SAM20-0001` to `SAM20-0003`): they are listed as they appear, and the radio connects to all of them when the third one is found (or at the end of the scan), as on a real radio.
 - **USB:** simulated with `simulator.connectUsb()`.
 - **Battery:** the main voltage is fixed.
 - **Clock:** taken from the browser, unless set with `simulator.setDateTime()`.

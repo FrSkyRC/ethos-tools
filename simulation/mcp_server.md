@@ -41,7 +41,7 @@ The radio is never started here: run [`radio_remote.py --serve`](radio_remote.md
 | `stopSimulator()` | ✔ | – | Stop the simulator |
 | `getInformation()` | ✔ | ✔ | Target, board, firmware version, RF protocol, display sizes, drives; for a radio its state (flight mode, RF active, backlight on) |
 | `getLog(since?)` | ✔ | ✔ | Log lines (Lua `print()` and errors): the last 50, or the ones since `next` of the previous call, 200 at most (`more` is then true: call again with `next`) |
-| `screenshot(display)` | ✔ | ✔ | PNG of `MAIN`, `TOP` or `GLASSES` |
+| `screenshot(display)` | ✔ | ✔ | PNG of `main`, `top` or `glasses` |
 | `resetBacklightTimer()` | ✔ | ✔ | Turn the screen back on |
 | `press(name, duration)` | ✔ | ✔ | Key (`ENTER`, `RTN`, `SYS`...), trim (`T1+`...) or function switch (`FS1`...); from 540 ms a long press |
 | `touch(x, y, duration)` | ✔ | ✔ | Touch; from 1000 ms a long press |
@@ -50,7 +50,7 @@ The radio is never started here: run [`radio_remote.py --serve`](radio_remote.md
 | `enterText(text)` | ✔ | ✔ | Type in the text field being edited |
 | `loadModel(path)` | ✔ | ✔ | Load a model file |
 | `listFiles(path)`, `readFile(path)`, `writeFile(path, text\|base64)`, `createDirectory(path)`, `deleteFile(path)` | ✔ | ✔ | Files of the radio storage, paths from its root (`/scripts/...`, `SD:/...` on a radio) |
-| `reload(SCRIPTS\|ALL)` | ✔ | ✔ | Reload the Lua scripts, or everything |
+| `reload(scripts\|all\|emergency)` | ✔ | ✔ | Reload the Lua scripts, or everything, or restart in emergency mode (`emergency`: simulator only) |
 | `getChannelsOutputs()` | ✔ | ✔ | Mixer outputs, in % |
 | `getControls(since?, timeout?)` | ✔ | ✔ | Switches (-1 up, 0 middle, 1 down), trims in %, function switches, as sent by the radio when they change; with `since` (the `version` of a previous call), waits until they change |
 | `resetFunctionSwitches()` | ✔ | ✔ | Turn all the function switches of the current model off |

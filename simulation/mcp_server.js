@@ -88,7 +88,7 @@ const TOOLS = [
   },
   {
     name: 'getInformation',
-    description: 'Return what the tools act on: target (simulator, or usb for a radio), board (e.g. X20S), firmware version, RF protocol, the size of each display (MAIN, and TOP or GLASSES when there is one, in the screenshot() and touch() coordinates), the storage drives (paths for listFiles()) and, for a radio, its state (flight mode, RF active, backlight on).',
+    description: 'Return what the tools act on: target (simulator, or usb for a radio), board (e.g. X20S), firmware version, RF protocol, the size of each display (main, and top or glasses when there is one, in the screenshot() and touch() coordinates), the storage drives (paths for listFiles()) and, for a radio, its state (flight mode, RF active, backlight on).',
     properties: {},
     command: 'getInformation',
   },
@@ -100,8 +100,8 @@ const TOOLS = [
   },
   {
     name: 'screenshot',
-    description: 'Return a PNG screenshot of a display, to check what the radio currently shows. display is MAIN (default), TOP (top LCD, radios that have one) or GLASSES.',
-    properties: { display: { type: 'string', enum: ['MAIN', 'TOP', 'GLASSES'], default: 'MAIN' } },
+    description: 'Return a PNG screenshot of a display, to check what the radio currently shows. display is main (default), top (top LCD, radios that have one) or glasses.',
+    properties: { display: { type: 'string', enum: ['main', 'top', 'glasses'], default: 'main' } },
     command: 'screenshot',
     image: true,
   },
@@ -193,8 +193,8 @@ const TOOLS = [
   },
   {
     name: 'reload',
-    description: 'Reload the Lua scripts (SCRIPTS, e.g. after writeFile() in /scripts), or everything: Lua scripts and current model (ALL). Check getLog() afterwards for Lua errors.',
-    properties: { what: { type: 'string', enum: ['SCRIPTS', 'ALL'], default: 'SCRIPTS' } },
+    description: 'Reload the Lua scripts (scripts, e.g. after writeFile() in /scripts), or everything: Lua scripts and current model (all), or restart in emergency mode (emergency, simulator only). Check getLog() afterwards for Lua errors.',
+    properties: { what: { type: 'string', enum: ['scripts', 'all', 'emergency'], default: 'scripts' } },
     command: 'reload',
   },
   {

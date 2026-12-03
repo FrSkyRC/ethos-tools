@@ -277,7 +277,7 @@ class Remote:
     def reset_backlight_timer(self):
         return self.call('resetBacklightTimer')
 
-    def reload(self, what='SCRIPTS'):
+    def reload(self, what='scripts'):
         self.trace(f'reload {what}')
         return self.call('reload', what=what)
 

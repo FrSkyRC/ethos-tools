@@ -77,7 +77,7 @@ Name screenshots after what they show (`system-menu.png`, `after-ok.png`) so the
 
 | Command | Effect |
 |---|---|
-| `screenshot [out.png] [MAIN\|TOP\|GLASSES]` | Saves a display (the main screen by default) as a PNG and returns its path and size |
+| `screenshot [out.png] [main\|top\|glasses]` | Saves a display (the main screen by default) as a PNG and returns its path and size |
 | `press NAME [ms]` | Press and release a key, a trim or a function switch (see below). Default 20 ms, from 540 ms a long press |
 | `touch X Y [ms]` | Touch at screen pixel (top-left origin, same coordinates as the screenshot). Default 20 ms, from 1000 ms a long press: context menus, e.g. on a widget or a model |
 | `swipe X1 Y1 X2 Y2` | Drag: scroll lists, change menu page, adjust sliders |
@@ -91,7 +91,7 @@ Name screenshots after what they show (`system-menu.png`, `after-ok.png`) so the
 | `getInformation` | Board, firmware version, display sizes |
 | `getLog [since]` | Simulator log: Lua errors and `print` show up here. The result has `next`: `getLog NEXT` then only returns the newer lines, 200 at most per call (`more` is then true: call again with the new `next`) |
 | `listFiles [PATH]`, `readFile PATH [out]`, `writeFile PATH SRC`, `createDirectory PATH`, `deleteFile PATH` | Files of the radio folder, paths from its root. In Git Bash, without the leading `/` (`scripts/main.lua`) |
-| `reload [SCRIPTS\|ALL]` | Reload the Lua scripts after changing one, or everything |
+| `reload [scripts\|all\|emergency]` | Reload the Lua scripts after changing one, or everything, or restart in emergency mode (simulator only) |
 | `getChannelsOutputs` | Mixer outputs in %, to check a model change |
 | `getModelJson [out.json]`, `applyModelJson SRC.json` | Current model as JSON |
 | `wait MS` | Pause, e.g. for an animation or a timed alert |

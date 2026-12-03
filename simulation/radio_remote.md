@@ -47,7 +47,7 @@ python radio_remote.py quit
 | Command | Effect |
 | --- | --- |
 | `status` | Board, firmware, region and protocol version from `HELLO` |
-| `screenshot [out.png] [MAIN\|TOP\|GLASSES]` | Save a display as PNG (800×480 on the X20S) |
+| `screenshot [out.png] [main\|top\|glasses]` | Save a display as PNG (800×480 on the X20S) |
 | `press NAME [ms]` | Keys: `SYS` `MDL` `DISP` `PAGE` `RTN` `ENTER` `UP` `DOWN` `LEFT` `RIGHT`, trims `T1+`, `T1-` ... `T6-`, function switches `FS1`, `FS2`...; 20 ms by default, from 540 ms a long press |
 | `touch X Y [ms]`, `swipe X1 Y1 X2 Y2` | Touch input (screen pixels, top-left origin); 20 ms by default, from 1000 ms a long press |
 | `turnRotaryEncoder N` | Rotary encoder, N detents (negative turns the other way) |
@@ -61,7 +61,7 @@ python radio_remote.py quit
 | `writeFile PATH SRC` | Write the local file `SRC` to `PATH` on the radio (over HTTP also `text` or `base64` in a `POST` body) |
 | `createDirectory PATH` | Create a folder on the radio, its parent must exist (protocol version 10) |
 | `deleteFile PATH` | Delete a file, or an empty folder, on the radio |
-| `reload [SCRIPTS\|ALL]` | Reload the Lua scripts, or everything (protocol version 7) |
+| `reload [scripts\|all]` | Reload the Lua scripts, or everything (protocol version 7) |
 | `getChannelsOutputs` | Mixer outputs, in % |
 | `getTrims` | Trim values, -100 to 100 |
 | `getControls [since] [timeout]` | Switches (`{"SA": -1, ...}`: -1 up, 0 middle, 1 down), trims in %, function switches (`{"FS1": true, ...}`, as their LEDs) and `version`, as sent by the radio when they change (`EVENT_CONTROLS`, protocol version 11). With `since` (a `version`), waits until they change, `timeout` ms at most (30000). It doesn't wait for the other commands |

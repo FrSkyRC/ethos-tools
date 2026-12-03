@@ -43,7 +43,7 @@ const STATUS = {
   [-7]: 'woke up (the screen was off: the input only turned it back on, send it again)',
 }
 
-const DISPLAYS = ['MAIN', 'TOP', 'GLASSES']
+const DISPLAYS = ['main', 'top', 'glasses']
 
 // Client commands and the names of their positional arguments
 const CLIENT_COMMANDS = {
@@ -153,12 +153,12 @@ function printUsage() {
     '  node run_wasm.js <command> [args] [--port N]',
     '',
     'Commands (to a --serve instance):',
-    '  status | screenshot [out.png] [MAIN|TOP|GLASSES]',
+    '  status | screenshot [out.png] [main|top|glasses]',
     '  press NAME [ms] | touch X Y [ms] | swipe X1 Y1 X2 Y2 | turnRotaryEncoder STEPS',
     '  enterText TEXT | loadModel PATH | resetBacklightTimer',
     '  setSwitch I V | setAnalog I V | startMacro PATH [timeoutMs]',
     '  getInformation | getLog [since] | getChannelsOutputs | getTrims | getControls [since] [timeoutMs] | resetFunctionSwitches',
-    '  reload [SCRIPTS|ALL]',
+    '  reload [scripts|all|emergency]',
     '  listFiles [PATH] | readFile PATH [out] | writeFile PATH SRC | createDirectory PATH | deleteFile PATH',
     '  getModelJson [out.json] | applyModelJson SRC.json',
     '  wait MS | quit',
@@ -346,9 +346,9 @@ class Session {
       this.frameSeq++
     }
     return {
-      updateCanvas: frame('MAIN'),
-      updateCanvasTop: frame('TOP'),
-      updateCanvasGlasses: frame('GLASSES'),
+      updateCanvas: frame('main'),
+      updateCanvasTop: frame('top'),
+      updateCanvasGlasses: frame('glasses'),
       setSwitchesConfig: (config) => {
         this.switchesConfig = config
         this.controlsChanged()
@@ -520,9 +520,10 @@ class Session {
     return { ok: false, status: STATUS[-3], error: error || 'The model JSON was refused' }
   }
 
+  // scripts: the Lua scripts, all: restart the firmware as after a power cycle, emergency: restart it in emergency mode
   reload(what) {
-    if (what === 'ALL') {
-      this.Module.ccall('reload', 'void', ['boolean'], [false])
+    if (what === 'all' || what === 'emergency') {
+      this.Module.ccall('reload', 'void', ['boolean'], [what === 'emergency'])
       return 0
     }
     if (!this.hasExport('reloadScripts')) {
@@ -646,7 +647,7 @@ class Session {
           switchesConfig: this.switchesConfig, switchesPosition: this.switchesPosition, trims: this.trimsValue,
         }
       case 'screenshot': {
-        const display = (q.display || 'MAIN').toUpperCase()
+        const display = (q.display || 'main').toLowerCase()
         if (!DISPLAYS.includes(display)) {
           return { ok: false, error: `Unknown display ${ q.display }, expected one of: ${ DISPLAYS.join(', ') }` }
         }
@@ -672,7 +673,15 @@ class Session {
       case 'writeFile': return this.writeFile(q.path, q)
       case 'createDirectory': return this.createDirectory(q.path)
       case 'deleteFile': return this.deleteFile(q.path)
-      case 'reload': status = this.reload((q.what || 'SCRIPTS').toUpperCase()); break
+      case 'reload': {
+        const what = (q.what || 'scripts').toLowerCase()
+        status = this.reload(what)
+        // the firmware restarts in its main loop: wait for its new screen, so a following screenshot shows it
+        if (status === 0 && what !== 'scripts') {
+          await this.waitSettled(before, 150, num('settle', 5000))
+        }
+        break
+      }
       case 'getChannelsOutputs': return this.getChannelsOutputs()
       case 'getTrims': return { ok: true, trims: this.controls().trims }
       case 'getControls': return this.getControls(q.since === undefined || q.since === '' ? undefined : Number(q.since), num('timeout', 30000))

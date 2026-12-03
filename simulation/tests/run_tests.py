@@ -128,7 +128,7 @@ def run_target(target, tests, args):
     try:
         remote = target.start(out)
         info = remote.information()
-        if not (info.get('displays') or {}).get('MAIN'):
+        if not (info.get('displays') or {}).get('main'):
             remote.screenshot('start')  # the radio gives the display size once it was captured
             info = remote.information()
         print(f'== {target.describe(info)}', flush=True)

@@ -75,10 +75,10 @@ STATUS = {0: 'success', -1: 'unsupported', -2: 'refused', -3: 'invalid argument'
 KEYS = ['SYS', 'MDL', 'DISP', 'PAGE', 'RTN', 'ENTER', 'UP', 'DOWN', 'LEFT', 'RIGHT']
 TRIM_KEY = re.compile(r'T[1-6][+-]')  # trims are pressed as keys: T1+ moves trim 1 up
 FUNCTION_SWITCH = re.compile(r'FS[1-9][0-9]*')
-DISPLAYS = {'MAIN': 0, 'TOP': 1, 'GLASSES': 2}
+DISPLAYS = {'main': 0, 'top': 1, 'glasses': 2}
 LONG_TOUCH_MS = 1000  # from this duration a touch is a long press
 MAX_READ_FILE_SIZE = 512 * 1024  # largest file readFile returns inline (text or base64)
-RELOAD = {'SCRIPTS': 0x01, 'ALL': 0xFF}
+RELOAD = {'scripts': 0x01, 'all': 0xFF}
 
 # Client commands and the names of their positional arguments
 CLIENT_COMMANDS = {
@@ -602,7 +602,7 @@ class Session:
         if cmd == 'status':
             return {'ok': True, **radio.hello}
         if cmd == 'screenshot':
-            display = q.get('display', 'MAIN').upper()
+            display = q.get('display', 'main').lower()
             if display not in DISPLAYS:
                 return {'ok': False, 'error': f'Unknown display {display}, expected one of: {", ".join(DISPLAYS)}'}
             status, image = radio.screenshot(DISPLAYS[display])
@@ -670,9 +670,9 @@ class Session:
         elif cmd == 'deleteFile':
             return result(radio.delete_file(q['path']), path=q['path'])
         elif cmd == 'reload':
-            what = (q.get('what') or 'SCRIPTS').upper()
+            what = (q.get('what') or 'scripts').lower()
             if what not in RELOAD:
-                return {'ok': False, 'error': f'Unknown reload {what}, expected SCRIPTS or ALL'}
+                return {'ok': False, 'error': f'Unknown reload {what}, expected scripts or all'}
             return result(radio.reload(what))
         elif cmd == 'getChannelsOutputs':
             status, outputs = radio.channels_outputs()

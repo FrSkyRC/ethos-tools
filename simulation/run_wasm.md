@@ -75,7 +75,7 @@ With `--serve`, the simulator keeps running behind a small HTTP server on `127.0
 | Command | Effect |
 | --- | --- |
 | `status` | Simulator state: displays and their size, switch positions, trims, remote control available |
-| `screenshot [out.png] [MAIN\|TOP\|GLASSES]` | Save a display (the main one by default) as PNG |
+| `screenshot [out.png] [main\|top\|glasses]` | Save a display (the main one by default) as PNG |
 | `press NAME [ms]` | Keys `ENTER` `RTN` `SYS` `MDL` `DISP` `PAGE` `UP` `DOWN` `LEFT` `RIGHT` (those the radio has), trims `T1-` `T1+` ... `T6+`, function switches `FS1` `FS2`...; 20 ms by default, from 540 ms a long press |
 | `touch X Y [ms]`, `swipe X1 Y1 X2 Y2` | Touch input (screen pixels, top-left origin); 20 ms by default, from 1000 ms a long press |
 | `turnRotaryEncoder N` | Rotary encoder, N detents (negative turns the other way) |
@@ -87,7 +87,7 @@ With `--serve`, the simulator keeps running behind a small HTTP server on `127.0
 | `getInformation` | Board, firmware version, RF protocol, display sizes, drives |
 | `getLog [since]` | Log lines (Lua `print()` and errors): the last 50, or the ones since `next` returned by the previous call, 200 at most (`more` is then true: call again with `next`) |
 | `listFiles [PATH]`, `readFile PATH [out]`, `writeFile PATH SRC`, `createDirectory PATH`, `deleteFile PATH` | Files of the radio storage (`--root-directory`), radio paths from its root; `readFile` returns the text (or base64) when no `out` is given |
-| `reload [SCRIPTS\|ALL]` | Reload the Lua scripts, or everything |
+| `reload [scripts\|all\|emergency]` | Reload the Lua scripts, or everything (the firmware restarts as after a power cycle), or restart in emergency mode; `all` and `emergency` return once the new screen is displayed |
 | `getChannelsOutputs` | Mixer outputs, in % |
 | `getTrims` | Trims of the current flight mode, in % |
 | `getControls [since] [timeoutMs]` | Switches (`{"SA": -1, ...}`: -1 up, 0 middle, 1 down), trims in %, function switches (`{"FS1": true, ...}`) and `version`, as the simulator sends them when they change; with `since` (a `version`), waits until they change. It doesn't wait for the other commands |

@@ -47,7 +47,7 @@ class EthosBaseTest:
         self.remote = remote
         self.info = info          # getInformation: board, version, rfProtocol...
         self.options = options    # run_tests.py --option name=value
-        main = (info.get('displays') or {}).get('MAIN') or {}
+        main = (info.get('displays') or {}).get('main') or {}
         self.display = (main.get('width'), main.get('height'))
         self.log = None
         self.texts = []           # the texts of the last screen read
@@ -499,7 +499,7 @@ class EthosBaseTest:
     def reload_all(self):
         """Reload everything: home screen"""
         self.reset_backlight_timer()
-        self.reload('ALL')
+        self.reload('all')
         self.wait(1)
         self.screenshot('home')
 

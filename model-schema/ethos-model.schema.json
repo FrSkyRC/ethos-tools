@@ -1,0 +1,4568 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ethos model",
+  "description": "A model of the FrSky Ethos firmware, as exported in JSON (Ethos 26.2). The format follows the firmware: new properties can appear in later versions. Numbers documented with a 0.1 precision can be decimal numbers. Some lists depend on the radio (number of trims, pots, modules...).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "The Ethos version which wrote the file."
+    },
+    "name": {
+      "type": "string",
+      "description": "Model name.",
+      "maxLength": 15
+    },
+    "bitmap": {
+      "type": "string",
+      "description": "Model bitmap file."
+    },
+    "stabRxProductId": {
+      "type": "string",
+      "description": "The stabilized receiver chosen in the model wizard, --- when none."
+    },
+    "type": {
+      "type": "integer",
+      "description": "-1 = none; 0 = plane; 1 = glider; 2 = heli; 3 = multirotor; 4 = car; 5 = boat; 99 = other",
+      "enum": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        99
+      ]
+    },
+    "modelId": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Receiver number (model match), per module."
+    },
+    "modulesType": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "The type of each RF module, -1 when off (see Module.type)."
+    },
+    "enginesCount": {
+      "type": "integer",
+      "description": "Number of motors."
+    },
+    "adcFilter": {
+      "type": "string",
+      "description": "ADC filter.",
+      "enum": [
+        "global",
+        "off",
+        "on"
+      ]
+    },
+    "throttleDeadBand": {
+      "type": "integer"
+    },
+    "sportConnector": {
+      "type": "object",
+      "description": "The S.Port connector.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "telemetry_forward_fbus",
+            "sbus_out",
+            "sbus_in",
+            "telemetry_sport",
+            "ghost",
+            "multimodule",
+            "crsf",
+            "lua_serial",
+            "sport_sensor",
+            "fbus_sensor"
+          ]
+        },
+        "powerCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "settingsType": {
+          "type": "string",
+          "enum": [
+            "trainer_master",
+            "trainer_slave"
+          ]
+        },
+        "trainerIn": {
+          "$ref": "#/$defs/TrainerIn",
+          "description": "When settingsType is trainer_master."
+        },
+        "trainerOut": {
+          "$ref": "#/$defs/TrainerOut",
+          "description": "When settingsType is trainer_slave."
+        }
+      },
+      "required": [
+        "mode",
+        "powerCondition"
+      ],
+      "additionalProperties": false
+    },
+    "trainerCable": {
+      "type": "object",
+      "description": "The trainer port.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "slave",
+            "master"
+          ]
+        },
+        "settingsType": {
+          "type": "string",
+          "enum": [
+            "trainer_in",
+            "trainer_out"
+          ]
+        },
+        "trainer_in": {
+          "$ref": "#/$defs/TrainerIn",
+          "description": "When settingsType is trainer_in."
+        },
+        "trainer_out": {
+          "$ref": "#/$defs/TrainerOut",
+          "description": "When settingsType is trainer_out."
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "bluetooth": {
+      "type": "object",
+      "description": "Bluetooth.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "telemetry",
+            "trainer_master",
+            "trainer_slave",
+            "activelook_glasses"
+          ]
+        },
+        "lastConnection": {
+          "type": "object",
+          "description": "The last connected device.",
+          "properties": {
+            "address": {
+              "$ref": "#/$defs/BluetoothAddress"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "settingsType": {
+          "type": "string",
+          "description": "The trainer settings kept, even when mode is not a trainer one.",
+          "enum": [
+            "trainerIn",
+            "trainerOut"
+          ]
+        },
+        "trainerIn": {
+          "$ref": "#/$defs/TrainerIn",
+          "description": "When settingsType is trainerIn."
+        },
+        "trainerOut": {
+          "$ref": "#/$defs/TrainerOut",
+          "description": "When settingsType is trainerOut."
+        }
+      },
+      "required": [
+        "mode",
+        "lastConnection"
+      ],
+      "additionalProperties": false
+    },
+    "trainer": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "trainer_jack",
+          "bluetooth",
+          "external_module",
+          "sport_connector"
+        ]
+      },
+      "description": "The trainer links used."
+    },
+    "aileronsCount": {
+      "type": "integer",
+      "description": "plane / glider."
+    },
+    "flapsCount": {
+      "type": "integer",
+      "description": "plane / glider."
+    },
+    "ruddersCount": {
+      "type": "integer",
+      "description": "plane / glider / heli."
+    },
+    "elevatorsCount": {
+      "type": "integer",
+      "description": "plane / glider."
+    },
+    "tailType": {
+      "type": "integer",
+      "description": "plane / glider."
+    },
+    "swashType": {
+      "type": "integer",
+      "description": "heli."
+    },
+    "steeringConfig": {
+      "type": "integer",
+      "description": "car."
+    },
+    "brakesCount": {
+      "type": "integer",
+      "description": "car."
+    },
+    "mainScreenIndex": {
+      "type": "integer",
+      "description": "The main screen displayed at startup."
+    },
+    "trims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Trim"
+      },
+      "description": "The trims of the radio, in their order."
+    },
+    "extraTrims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExtraTrim"
+      }
+    },
+    "crossTrims": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Trims assignment, when not the default one."
+    },
+    "instantTrim": {
+      "$ref": "#/$defs/Source",
+      "description": "The instant trim switch."
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Channel"
+      },
+      "description": "The channels, up to the last one which is not the default one."
+    },
+    "rf": {
+      "type": "object",
+      "properties": {
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Module"
+          },
+          "description": "Internal module, then external module."
+        }
+      },
+      "required": [
+        "modules"
+      ],
+      "additionalProperties": false
+    },
+    "flightModes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FlightMode"
+      }
+    },
+    "mixes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Mix"
+      },
+      "description": "The mixes, in their order of execution."
+    },
+    "curves": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Curve"
+      }
+    },
+    "logicSwitches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LogicSwitch"
+      }
+    },
+    "vars": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Var"
+      }
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SpecialFunction"
+      },
+      "description": "The special functions of the model."
+    },
+    "timers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Timer"
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "properties": {
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Sensor"
+          }
+        },
+        "competition": {
+          "type": "boolean",
+          "description": "Competition mode."
+        }
+      },
+      "required": [
+        "competition",
+        "sensors"
+      ],
+      "additionalProperties": false
+    },
+    "preflightChecks": {
+      "type": "object",
+      "description": "Checks done when the model is loaded.",
+      "properties": {
+        "switches": {
+          "type": "integer",
+          "description": "Switches positions to check, 2 bits per switch."
+        },
+        "failsafeCheck": {
+          "type": "integer"
+        },
+        "analogsChecks": {
+          "type": "integer",
+          "description": "Pots / sliders to check, 1 bit per pot."
+        },
+        "potValues": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "The expected pot positions."
+        },
+        "throttleValue": {
+          "type": "integer",
+          "description": "Throttle check value, %."
+        },
+        "fsCheck": {
+          "type": "integer",
+          "description": "Function switches to check."
+        }
+      },
+      "required": [
+        "analogsChecks",
+        "failsafeCheck",
+        "fsCheck",
+        "potValues",
+        "switches",
+        "throttleValue"
+      ],
+      "additionalProperties": false
+    },
+    "functionSwitches": {
+      "type": "object",
+      "description": "Function switches (radios which have them).",
+      "properties": {
+        "config": {
+          "type": "string",
+          "enum": [
+            "multi_positions_with_off",
+            "multi_positions",
+            "double_multi_positions",
+            "multi_2pos_switches",
+            "multi_moment_switches"
+          ]
+        },
+        "persistent": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "integer",
+          "description": "Current state."
+        }
+      },
+      "required": [
+        "config",
+        "persistent",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Screen"
+      },
+      "description": "The main screens."
+    },
+    "topScreen": {
+      "$ref": "#/$defs/Screen",
+      "description": "The screen of the top display (radios which have one)."
+    },
+    "glassesScreen": {
+      "$ref": "#/$defs/GlassesScreen",
+      "description": "Radios with ActiveLook glasses support."
+    },
+    "luaSources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The Lua sources used by the model."
+    },
+    "luaTasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The Lua tasks used by the model."
+    },
+    "runTime": {
+      "type": "integer",
+      "description": "Model run time, seconds."
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "bitmap",
+    "stabRxProductId",
+    "type",
+    "modelId",
+    "modulesType",
+    "enginesCount",
+    "adcFilter",
+    "throttleDeadBand",
+    "sportConnector",
+    "trainerCable",
+    "bluetooth",
+    "trainer",
+    "mainScreenIndex",
+    "trims",
+    "extraTrims",
+    "instantTrim",
+    "channels",
+    "rf",
+    "flightModes",
+    "mixes",
+    "curves",
+    "logicSwitches",
+    "vars",
+    "functions",
+    "timers",
+    "telemetry",
+    "preflightChecks",
+    "functionSwitches",
+    "screens",
+    "luaSources",
+    "luaTasks",
+    "runTime"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "BluetoothAddress": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "public, random, or the address type number.",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "public",
+                "random"
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "address": {
+          "type": "string",
+          "description": "The address, as text."
+        }
+      },
+      "required": [
+        "address",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Channel": {
+      "type": "object",
+      "description": "An output channel. Only the values different from the default ones are written.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "invert": {
+          "type": "boolean",
+          "description": "Output inverted."
+        },
+        "limitMin": {
+          "$ref": "#/$defs/Value",
+          "description": "Min limit, % (0.1 precision), -100 by default."
+        },
+        "limitMax": {
+          "$ref": "#/$defs/Value",
+          "description": "Max limit, % (0.1 precision), 100 by default."
+        },
+        "center": {
+          "$ref": "#/$defs/Value",
+          "description": "Center (subtrim), % (0.1 precision)."
+        },
+        "centerDeviation": {
+          "type": "integer",
+          "description": "Center deviation mode."
+        },
+        "slowUp": {
+          "$ref": "#/$defs/Value",
+          "description": "Slow up, seconds (0.1 precision)."
+        },
+        "slowDown": {
+          "$ref": "#/$defs/Value",
+          "description": "Slow down, seconds (0.1 precision)."
+        },
+        "failsafeMode": {
+          "type": "integer",
+          "description": "0 = not set; 1 = hold; 2 = custom; 3 = no pulses; 4 = receiver. 1 by default.",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "failsafeValue": {
+          "type": "number",
+          "description": "Custom failsafe value, % (0.1 precision)."
+        },
+        "balanceCurve": {
+          "$ref": "#/$defs/CustomCurve",
+          "description": "Balance curve (output correction)."
+        },
+        "curve": {
+          "$ref": "#/$defs/CurveRef",
+          "description": "Output curve."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ChoppingAlgorithm": {
+      "type": "object",
+      "properties": {
+        "dutyRatio": {
+          "$ref": "#/$defs/Value",
+          "description": "Duty ratio, 0 to 100 (%)."
+        },
+        "cycleDuration": {
+          "$ref": "#/$defs/Value",
+          "description": "Cycle duration."
+        },
+        "delay": {
+          "$ref": "#/$defs/Value",
+          "description": "Delay."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Condition": {
+      "description": "A condition (active condition, start / stop / reset condition...): null when there is none, otherwise a source, e.g. a switch position, a logic switch, a flight mode or a system event.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/SourceRef"
+        }
+      ]
+    },
+    "Curve": {
+      "type": "object",
+      "description": "An entry of the curves list of the model.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "type": {
+          "type": "string",
+          "description": "Curve type.",
+          "enum": [
+            "none",
+            "expo",
+            "function",
+            "custom"
+          ]
+        },
+        "offset": {
+          "$ref": "#/$defs/Value",
+          "description": "Output offset."
+        },
+        "expo": {
+          "$ref": "#/$defs/Value",
+          "description": "expo curves: expo, -100 to 100."
+        },
+        "weight": {
+          "$ref": "#/$defs/Value",
+          "description": "expo curves: weight, -100 to 100."
+        },
+        "function": {
+          "type": "string",
+          "description": "function curves: the function.",
+          "enum": [
+            "CURVE_FUNCTION_NONE",
+            "CURVE_FUNCTION_X_POSITIVE",
+            "CURVE_FUNCTION_X_NEGATIVE",
+            "CURVE_FUNCTION_X_ABS",
+            "CURVE_FUNCTION_FUNC_POSITIVE",
+            "CURVE_FUNCTION_FUNC_NEGATIVE",
+            "CURVE_FUNCTION_FUNC_ABS"
+          ]
+        },
+        "easyMode": {
+          "type": "boolean",
+          "description": "custom curves, see CustomCurve."
+        },
+        "smooth": {
+          "type": "boolean",
+          "description": "custom curves, see CustomCurve."
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CurvePoint"
+          },
+          "description": "custom curves, see CustomCurve."
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "offset"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "expo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expo",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "function"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "function"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "custom"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "easyMode",
+              "smooth",
+              "points"
+            ]
+          }
+        }
+      ]
+    },
+    "CurvePoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Value",
+          "description": "Input, -100 to 100 (%)."
+        },
+        "y": {
+          "$ref": "#/$defs/Value",
+          "description": "Output, -100 to 100 (%), 0.1 precision."
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "CurveRef": {
+      "description": "The curve applied to a value: null when there is none, an expo, or one of the curves of the model.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "expo"
+            },
+            "expo": {
+              "$ref": "#/$defs/Value",
+              "description": "Expo, -100 to 100."
+            }
+          },
+          "required": [
+            "expo",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "curve"
+            },
+            "index": {
+              "type": "integer",
+              "description": "Index in the curves list of the model, starting at 0.",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "index",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CustomCurve": {
+      "type": "object",
+      "description": "A curve defined by points.",
+      "properties": {
+        "easyMode": {
+          "type": "boolean",
+          "description": "Easy mode: the X of the points are evenly spaced."
+        },
+        "smooth": {
+          "type": "boolean",
+          "description": "Smooth curve between the points."
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CurvePoint"
+          }
+        }
+      },
+      "required": [
+        "easyMode",
+        "points",
+        "smooth"
+      ],
+      "additionalProperties": false
+    },
+    "ExtraTrim": {
+      "type": "object",
+      "description": "An additional trim, moved by any sources.",
+      "properties": {
+        "range": {
+          "type": "integer",
+          "description": "Trim range, %."
+        },
+        "step": {
+          "type": "integer",
+          "description": "0 = disabled; 1 = extra fine; 2 = fine; 3 = medium; 4 = coarse; 5 = exponential; 6 = custom",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "mode": {
+          "type": "integer",
+          "description": "0 = simple; 1 = one value per flight mode; 2 = custom; 3 = off",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "customStep": {
+          "type": "integer",
+          "description": "Step when step is custom."
+        },
+        "defaultValue": {
+          "type": "integer",
+          "description": "Default value."
+        },
+        "playAudio": {
+          "type": "boolean",
+          "description": "Audio feedback."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrimLine"
+          },
+          "description": "custom mode: the trim lines."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "triggerUp": {
+          "$ref": "#/$defs/Source",
+          "description": "The source which increases the trim."
+        },
+        "triggerDown": {
+          "$ref": "#/$defs/Source",
+          "description": "The source which decreases the trim."
+        }
+      },
+      "required": [
+        "customStep",
+        "defaultValue",
+        "lines",
+        "mode",
+        "name",
+        "playAudio",
+        "range",
+        "step",
+        "triggerDown",
+        "triggerUp"
+      ],
+      "additionalProperties": false
+    },
+    "FlightMode": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "integer",
+          "description": "Internal key."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "activeCondition": {
+          "$ref": "#/$defs/Condition",
+          "description": "null for the default flight mode (the first one)."
+        },
+        "fadeIn": {
+          "$ref": "#/$defs/Value",
+          "description": "Fade in, seconds (0.1 precision)."
+        },
+        "fadeOut": {
+          "$ref": "#/$defs/Value",
+          "description": "Fade out, seconds (0.1 precision)."
+        }
+      },
+      "required": [
+        "activeCondition",
+        "fadeIn",
+        "fadeOut",
+        "key",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "FreeMixAction": {
+      "type": "object",
+      "properties": {
+        "activeCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "key": {
+          "type": "string",
+          "enum": [
+            "curve",
+            "weight",
+            "differential",
+            "offset",
+            "slow",
+            "trim"
+          ]
+        }
+      },
+      "required": [
+        "activeCondition",
+        "key"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "curve"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "curve": {
+                "$ref": "#/$defs/MultiCurve"
+              }
+            },
+            "required": [
+              "curve"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "weight"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "weight": {
+                "$ref": "#/$defs/MultiRate",
+                "description": "Weight, %."
+              }
+            },
+            "required": [
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "differential"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "differential": {
+                "$ref": "#/$defs/Value",
+                "description": "Differential, -100 to 100 (%)."
+              }
+            },
+            "required": [
+              "differential"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "offset"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "offsetActive": {
+                "$ref": "#/$defs/Value",
+                "description": "Offset when the action is active, -100 to 100 (%)."
+              },
+              "offsetInactive": {
+                "$ref": "#/$defs/Value",
+                "description": "Offset when the action is inactive, -100 to 100 (%)."
+              }
+            },
+            "required": [
+              "offsetActive",
+              "offsetInactive"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "slow"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "slowUp": {
+                "$ref": "#/$defs/Value",
+                "description": "Slow up."
+              },
+              "slowDown": {
+                "$ref": "#/$defs/Value",
+                "description": "Slow down."
+              }
+            },
+            "required": [
+              "slowDown",
+              "slowUp"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "trim"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "trim": {
+                "$ref": "#/$defs/Source",
+                "description": "The trim."
+              }
+            },
+            "required": [
+              "trim"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "description": "An action of a free mix, applied in order on its input."
+    },
+    "GlassesScreen": {
+      "type": "object",
+      "description": "The screen of the ActiveLook glasses.",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Layout: full_screen, 2x1, 3x1, 2x1+2, 2+2x1, 1+2+1."
+        },
+        "widgets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Widget"
+          }
+        },
+        "batteryDisplay": {
+          "type": "boolean"
+        },
+        "timeDisplay": {
+          "type": "boolean"
+        },
+        "shiftX": {
+          "type": "integer"
+        },
+        "shiftY": {
+          "type": "integer"
+        },
+        "luma": {
+          "type": "integer"
+        },
+        "autoBrightness": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "autoBrightness",
+        "batteryDisplay",
+        "key",
+        "luma",
+        "shiftX",
+        "shiftY",
+        "timeDisplay",
+        "widgets"
+      ],
+      "additionalProperties": false
+    },
+    "LogicSwitch": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The function of the logic switch.",
+          "enum": [
+            "none",
+            "around",
+            "eq",
+            "gt",
+            "lt",
+            "abs_gt",
+            "abs_lt",
+            "delta_gt",
+            "abs_delta_gt",
+            "range",
+            "and",
+            "or",
+            "xor",
+            "timer",
+            "sticky",
+            "edge"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "comment": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OptionalValue"
+          },
+          "description": "The operands, which depend on the function: e.g. [source, value] for gt / lt, [source, min, max] for range, the conditions for and / or / xor, [on duration, off duration] for timer."
+        },
+        "negative": {
+          "type": "boolean",
+          "description": "The result is inverted."
+        },
+        "activeCondition": {
+          "$ref": "#/$defs/Condition",
+          "description": "AND condition."
+        },
+        "delayOn": {
+          "type": "integer",
+          "description": "Delay before ON."
+        },
+        "delayOff": {
+          "type": "integer",
+          "description": "Delay before OFF."
+        },
+        "minDuration": {
+          "type": "integer",
+          "description": "Minimum ON duration."
+        },
+        "maxDuration": {
+          "type": "integer",
+          "description": "Maximum ON duration."
+        },
+        "confirmOn": {
+          "type": "boolean",
+          "description": "Audio confirmation when ON."
+        },
+        "confirmOff": {
+          "type": "boolean",
+          "description": "Audio confirmation when OFF."
+        },
+        "checkInterval": {
+          "type": "integer",
+          "description": "Check interval."
+        }
+      },
+      "required": [
+        "activeCondition",
+        "checkInterval",
+        "comment",
+        "confirmOff",
+        "confirmOn",
+        "delayOff",
+        "delayOn",
+        "key",
+        "maxDuration",
+        "minDuration",
+        "name",
+        "negative",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "Mix": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "activeFlightModes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "The indexes of the flight modes in which the mix is active."
+        },
+        "activeCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "key": {
+          "type": "string",
+          "enum": [
+            "ailerons",
+            "elevators",
+            "rudders",
+            "ail_to_flaps",
+            "heli_ailerons",
+            "heli_elevators",
+            "heli_rudders",
+            "multi_aileron",
+            "multi_elevator",
+            "multi_rudder",
+            "flaps",
+            "heli_pitch",
+            "bank",
+            "airbrake",
+            "butterfly",
+            "camber",
+            "flaps_to_ele",
+            "ele_to_camber",
+            "heli_gyro",
+            "pitch_to_rud",
+            "snaproll",
+            "ail_to_rud",
+            "rud_to_ail",
+            "rud_to_ele",
+            "thr_to_ele",
+            "thr_to_rud",
+            "free",
+            "throttle",
+            "test",
+            "offset",
+            "sequencer",
+            "steering",
+            "steering_brake",
+            "brake"
+          ]
+        }
+      },
+      "required": [
+        "activeCondition",
+        "activeFlightModes",
+        "key",
+        "name"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "ailerons"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              },
+              "differential": {
+                "$ref": "#/$defs/MixDifferential"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "differential",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "elevators"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              },
+              "differential": {
+                "$ref": "#/$defs/MixDifferential"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "differential",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "rudders"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              },
+              "differential": {
+                "$ref": "#/$defs/MixDifferential"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "differential",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "ail_to_flaps"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              },
+              "differential": {
+                "$ref": "#/$defs/MixDifferential"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "differential",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "heli_ailerons"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "heli_elevators"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "heli_rudders"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "multi_aileron"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "multi_elevator"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "multi_rudder"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "flaps"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              },
+              "slowUp": {
+                "$ref": "#/$defs/MixSlowUp"
+              },
+              "slowDown": {
+                "$ref": "#/$defs/MixSlowDown"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "slowDown",
+              "slowUp",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "heli_pitch"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "bank"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "airbrake"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "butterfly"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "camber"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "flaps_to_ele"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "ele_to_camber"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "heli_gyro"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "pitch_to_rud"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "snaproll"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "ail_to_rud"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "rud_to_ail"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "rud_to_ele"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "thr_to_ele"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "thr_to_rud"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "weights"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "free"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "description": "The channel number (1 = CH1), null when not assigned."
+                    },
+                    "invert": {
+                      "type": "boolean",
+                      "description": "Output inverted."
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "invert"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The output channels of the mix."
+              },
+              "input": {
+                "$ref": "#/$defs/OptionalValue",
+                "description": "The input of the mix."
+              },
+              "operation": {
+                "type": "integer",
+                "description": "0 = add; 1 = multiply; 2 = replace; 3 = lock",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/FreeMixAction"
+                },
+                "description": "The actions applied on the input."
+              }
+            },
+            "required": [
+              "actions",
+              "channels",
+              "input",
+              "operation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "throttle"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "inputTrim": {
+                "$ref": "#/$defs/Source",
+                "description": "The trim of the input."
+              },
+              "lowPositionTrim": {
+                "type": "integer",
+                "description": "Trim only active at low throttle."
+              },
+              "cut": {
+                "type": "object",
+                "description": "Throttle cut.",
+                "properties": {
+                  "activeCondition": {
+                    "$ref": "#/$defs/Condition"
+                  },
+                  "triggerValue": {
+                    "$ref": "#/$defs/Value",
+                    "description": "Throttle cut trigger, %."
+                  },
+                  "idleValue": {
+                    "$ref": "#/$defs/Value",
+                    "description": "Throttle cut value, %."
+                  },
+                  "sticky": {
+                    "type": "boolean",
+                    "description": "Sticky throttle cut."
+                  }
+                },
+                "required": [
+                  "activeCondition",
+                  "idleValue",
+                  "sticky",
+                  "triggerValue"
+                ],
+                "additionalProperties": false
+              },
+              "hold": {
+                "type": "object",
+                "description": "Throttle hold.",
+                "properties": {
+                  "activeCondition": {
+                    "$ref": "#/$defs/Condition"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Value",
+                    "description": "Throttle hold value, %."
+                  }
+                },
+                "required": [
+                  "activeCondition",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "channels",
+              "curve",
+              "cut",
+              "hold",
+              "input",
+              "inputTrim",
+              "lowPositionTrim"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "test"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "slowUp": {
+                "$ref": "#/$defs/MixSlowUp"
+              },
+              "slowDown": {
+                "$ref": "#/$defs/MixSlowDown"
+              },
+              "range": {
+                "$ref": "#/$defs/Value",
+                "description": "Range, %."
+              },
+              "offset": {
+                "$ref": "#/$defs/Value",
+                "description": "Offset, %."
+              },
+              "delayUp": {
+                "$ref": "#/$defs/Value",
+                "description": "Delay at the top."
+              },
+              "delayMid": {
+                "$ref": "#/$defs/Value",
+                "description": "Delay at the middle."
+              },
+              "delayDown": {
+                "$ref": "#/$defs/Value",
+                "description": "Delay at the bottom."
+              }
+            },
+            "required": [
+              "channels",
+              "delayDown",
+              "delayMid",
+              "delayUp",
+              "offset",
+              "range",
+              "slowDown",
+              "slowUp"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "offset"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "offset": {
+                "$ref": "#/$defs/Value",
+                "description": "Offset, -100 to 100 (%)."
+              },
+              "reverse": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "channels",
+              "offset",
+              "reverse"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "sequencer"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "forwardCondition": {
+                "$ref": "#/$defs/Condition",
+                "description": "Starts the forward sequence."
+              },
+              "backwardCondition": {
+                "$ref": "#/$defs/Condition",
+                "description": "Starts the backward sequence."
+              },
+              "pauseCondition": {
+                "$ref": "#/$defs/Condition",
+                "description": "Pauses the sequence."
+              },
+              "forwardDuration": {
+                "$ref": "#/$defs/Value",
+                "description": "Forward duration, 0.1 s."
+              },
+              "backwardDuration": {
+                "$ref": "#/$defs/Value",
+                "description": "Backward duration, 0.1 s."
+              },
+              "loopMode": {
+                "type": "boolean"
+              },
+              "earlyBackward": {
+                "type": "boolean"
+              },
+              "earlyForward": {
+                "type": "boolean"
+              },
+              "curves": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "forward": {
+                      "$ref": "#/$defs/CustomCurve"
+                    },
+                    "backward": {
+                      "$ref": "#/$defs/CustomCurve",
+                      "description": "When different from the forward curve."
+                    }
+                  },
+                  "required": [
+                    "forward"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "One entry per output: the position over time."
+              }
+            },
+            "required": [
+              "backwardCondition",
+              "backwardDuration",
+              "channels",
+              "curves",
+              "earlyBackward",
+              "earlyForward",
+              "forwardCondition",
+              "forwardDuration",
+              "loopMode",
+              "pauseCondition"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "steering"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              },
+              "ackerman": {
+                "$ref": "#/$defs/Value",
+                "description": "Ackerman, -100 to 100 (%)."
+              }
+            },
+            "required": [
+              "ackerman",
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "steering_brake"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "trim": {
+                "$ref": "#/$defs/MixTrim"
+              },
+              "weight": {
+                "$ref": "#/$defs/MixWeight"
+              },
+              "ackerman": {
+                "$ref": "#/$defs/Value",
+                "description": "Ackerman, -100 to 100 (%)."
+              }
+            },
+            "required": [
+              "ackerman",
+              "channels",
+              "curve",
+              "trim",
+              "weight"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "brake"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "$ref": "#/$defs/MixChannels"
+              },
+              "curve": {
+                "$ref": "#/$defs/MixCurve"
+              },
+              "input": {
+                "$ref": "#/$defs/MixInput"
+              },
+              "weights": {
+                "$ref": "#/$defs/MixWeights"
+              },
+              "abs": {
+                "type": "object",
+                "description": "Anti-lock braking.",
+                "properties": {
+                  "activeCondition": {
+                    "$ref": "#/$defs/Condition"
+                  },
+                  "triggerPoint": {
+                    "$ref": "#/$defs/Value",
+                    "description": "-100 to 100 (%)."
+                  },
+                  "returnPercent": {
+                    "$ref": "#/$defs/Value",
+                    "description": "0 to 100 (%)."
+                  },
+                  "algorithm": {
+                    "$ref": "#/$defs/ChoppingAlgorithm"
+                  }
+                },
+                "required": [
+                  "activeCondition",
+                  "algorithm",
+                  "returnPercent",
+                  "triggerPoint"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "abs",
+              "channels",
+              "curve",
+              "input",
+              "weights"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "description": "A mix. Its key gives its type, and the type gives its other properties. steering, steering_brake and brake only exist on surface (car / boat) radios."
+    },
+    "MixChannels": {
+      "type": "array",
+      "items": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      },
+      "description": "The output channels of the mix: the channel number (1 = CH1) or null when not assigned."
+    },
+    "MixCurve": {
+      "$ref": "#/$defs/MultiCurve"
+    },
+    "MixDifferential": {
+      "$ref": "#/$defs/Value",
+      "description": "Differential, -100 to 100 (%)."
+    },
+    "MixInput": {
+      "$ref": "#/$defs/OptionalValue",
+      "description": "The input of the mix."
+    },
+    "MixSlowDown": {
+      "$ref": "#/$defs/Value",
+      "description": "Slow down."
+    },
+    "MixSlowUp": {
+      "$ref": "#/$defs/Value",
+      "description": "Slow up."
+    },
+    "MixTrim": {
+      "type": "boolean",
+      "description": "Trim enabled."
+    },
+    "MixWeight": {
+      "$ref": "#/$defs/MultiRate",
+      "description": "Weight, %."
+    },
+    "MixWeights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Value"
+      },
+      "description": "The weights of the outputs, %."
+    },
+    "Module": {
+      "type": "object",
+      "description": "An RF module (internal, then external). Only enable is written when the module is disabled.",
+      "properties": {
+        "enable": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "integer",
+          "description": "0 = ISRM; 1 = XJT; 2 = XJT lite; 3 = R9M; 4 = R9M ACCESS; 5 = R9M lite; 6 = R9M lite ACCESS; 7 = R9M lite pro ACCESS; 8 = TD ISRM; 9 = TW ISRM; 10 = TW lite; 11 = TD ISRM pro; 12 = TD ISRM RS; 13 = PPM; 14 = Ghost; 15 = Multimodule; 16 = ELRS; 17 = Crossfire; 18 = SBUS; 19 = mLRS; 20 = PPM in; 21 = SBUS in",
+          "minimum": 0
+        },
+        "protocol": {
+          "type": "integer"
+        },
+        "frequency": {
+          "type": "integer"
+        },
+        "rawFlags": {
+          "type": "integer"
+        },
+        "channelsStart": {
+          "type": "integer",
+          "description": "First channel, starting at 0."
+        },
+        "channelsCount": {
+          "type": "integer"
+        },
+        "power": {
+          "type": "integer"
+        },
+        "registrationId": {
+          "type": "string",
+          "description": "Owner registration ID (ACCESS)."
+        },
+        "failsafeMode": {
+          "type": "integer",
+          "description": "0 = not set; 1 = hold; 2 = custom; 3 = no pulses; 4 = receiver",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "settingsType": {
+          "type": "string",
+          "description": "Which settings follow.",
+          "enum": [
+            "access",
+            "multimodule",
+            "crsf"
+          ]
+        },
+        "receivers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "access: the names of the bound receivers."
+        },
+        "subprotocol": {
+          "type": "integer",
+          "description": "multimodule."
+        },
+        "options": {
+          "type": "integer",
+          "description": "multimodule."
+        },
+        "baudrate": {
+          "type": "integer",
+          "description": "crsf."
+        },
+        "armingCondition": {
+          "$ref": "#/$defs/Condition",
+          "description": "crsf."
+        },
+        "bands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "type": "integer"
+              },
+              "antenna": {
+                "type": "integer"
+              },
+              "power": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "antenna",
+              "enable",
+              "power"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The RF bands."
+        },
+        "tandemFlexMode": {
+          "type": "integer"
+        },
+        "racingModeActiveCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "trainer": {
+          "$ref": "#/$defs/TrainerIn",
+          "description": "When the module is used as trainer master."
+        }
+      },
+      "required": [
+        "enable"
+      ],
+      "if": {
+        "properties": {
+          "enable": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "type",
+          "protocol",
+          "frequency",
+          "rawFlags",
+          "channelsStart",
+          "channelsCount",
+          "power",
+          "registrationId",
+          "failsafeMode",
+          "settingsType",
+          "bands",
+          "tandemFlexMode",
+          "racingModeActiveCondition"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "MultiCurve": {
+      "type": "object",
+      "description": "A curve which can change with conditions.",
+      "properties": {
+        "defaultCurve": {
+          "$ref": "#/$defs/CurveRef",
+          "description": "The curve when no condition of multiCurves is true."
+        },
+        "multiCurves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "curve": {
+                "$ref": "#/$defs/CurveRef"
+              },
+              "activeCondition": {
+                "$ref": "#/$defs/Condition"
+              }
+            },
+            "required": [
+              "activeCondition",
+              "curve"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Alternative curves, the first one whose condition is true is used."
+        }
+      },
+      "required": [
+        "defaultCurve",
+        "multiCurves"
+      ],
+      "additionalProperties": false
+    },
+    "MultiRate": {
+      "type": "object",
+      "description": "A value which can change with conditions (rates).",
+      "properties": {
+        "defaultValue": {
+          "$ref": "#/$defs/Value",
+          "description": "The value when no rate condition is true."
+        },
+        "rates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/Condition"
+              },
+              "value": {
+                "$ref": "#/$defs/Value"
+              }
+            },
+            "required": [
+              "condition",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Alternative values, the first one whose condition is true is used."
+        }
+      },
+      "required": [
+        "defaultValue",
+        "rates"
+      ],
+      "additionalProperties": false
+    },
+    "OptionalValue": {
+      "description": "Same as Value, null when there is none.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/SourceRef"
+        }
+      ]
+    },
+    "PlayAudioElement": {
+      "type": "object",
+      "description": "An element of an audio sequence. key: 0 = play file; 1 = play value; 2 = wait duration; 3 = wait condition.",
+      "properties": {
+        "key": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "filename": {
+                "type": "string",
+                "description": "Audio file, without its extension."
+              },
+              "haptic": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "filename",
+              "haptic"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source",
+                "description": "The value to announce."
+              },
+              "haptic": {
+                "type": "boolean"
+              },
+              "unit": {
+                "type": "boolean",
+                "description": "Announce the unit."
+              }
+            },
+            "required": [
+              "source",
+              "haptic",
+              "unit"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "duration": {
+                "type": "integer",
+                "description": "Wait duration."
+              }
+            },
+            "required": [
+              "duration"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/Condition",
+                "description": "Wait until this condition is true."
+              }
+            },
+            "required": [
+              "condition"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "Range": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "max",
+        "min"
+      ],
+      "additionalProperties": false
+    },
+    "Screen": {
+      "type": "object",
+      "description": "A screen: its layout and its widgets.",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The layout: a native layout name (1+3_trims, 2x2, 3x2, 3x3, 2+1, 1+2+2, 3+1+1, full_screen, 1x2, 2x1, full_screen_borderless, 3x1, 2x1_trims, 2x2_trims, 2x3_trims, video for the main screens), or the key of a Lua layout."
+        },
+        "widgets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Widget"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "widgets"
+      ],
+      "additionalProperties": false
+    },
+    "ScreenRef": {
+      "type": "object",
+      "description": "A reference to a screen.",
+      "properties": {
+        "category": {
+          "type": "integer",
+          "description": "Screen category."
+        },
+        "member": {
+          "type": "integer",
+          "description": "Screen index in its category."
+        }
+      },
+      "required": [
+        "category",
+        "member"
+      ],
+      "additionalProperties": false
+    },
+    "Sensor": {
+      "type": "object",
+      "description": "A telemetry sensor. The optional properties depend on the kind of sensor (voltage, RPM, RSSI...).",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/SensorKey"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "displayUnit": {
+          "type": "integer",
+          "description": "Unit, see the UNIT_* constants of the Lua API."
+        },
+        "displayDecimals": {
+          "type": "integer",
+          "description": "Decimals."
+        },
+        "writeLogs": {
+          "type": "boolean",
+          "description": "Written in the logs."
+        },
+        "userLimit": {
+          "type": "object",
+          "description": "Range defined by the user, when not the default one.",
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "max",
+            "min"
+          ],
+          "additionalProperties": false
+        },
+        "resetCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "offset": {
+          "type": "number",
+          "description": "Offset."
+        },
+        "autoOffset": {
+          "type": "boolean",
+          "description": "Automatic offset."
+        },
+        "ratio": {
+          "type": "number",
+          "description": "Ratio."
+        },
+        "sensorLostWarningDelay": {
+          "type": "integer",
+          "description": "Sensor lost warning delay, ms."
+        },
+        "thresholds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "RSSI thresholds."
+        },
+        "accessThresholds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "RSSI thresholds (ACCESS)."
+        },
+        "accstThresholds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "RSSI thresholds (ACCST)."
+        },
+        "warningValue": {
+          "type": "integer",
+          "description": "VFR warning value."
+        },
+        "heli": {
+          "type": "boolean",
+          "description": "RPM: heli mode."
+        },
+        "blades": {
+          "type": "integer",
+          "description": "RPM: blades."
+        },
+        "maingearTeeth": {
+          "type": "integer",
+          "description": "RPM: main gear teeth."
+        },
+        "pinionTeeth": {
+          "type": "integer",
+          "description": "RPM: pinion teeth."
+        },
+        "average.maxSamples": {
+          "type": "integer",
+          "description": "RPM: averaging samples."
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "displayUnit",
+        "displayDecimals",
+        "writeLogs",
+        "resetCondition"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "consumption"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source",
+                "description": "Current sensor."
+              },
+              "persistent": {
+                "type": "boolean"
+              },
+              "consumption": {
+                "type": "number",
+                "description": "When persistent."
+              }
+            },
+            "required": [
+              "source",
+              "persistent"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "distance"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "gpsSource": {
+                "$ref": "#/$defs/Source"
+              },
+              "altSource": {
+                "$ref": "#/$defs/Source"
+              },
+              "persistent": {
+                "type": "boolean"
+              },
+              "originAltitude": {
+                "type": "number",
+                "description": "When persistent."
+              },
+              "originLatitude": {
+                "type": "number",
+                "description": "When persistent."
+              },
+              "originLongitude": {
+                "type": "number",
+                "description": "When persistent."
+              }
+            },
+            "required": [
+              "gpsSource",
+              "altSource",
+              "persistent"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "trip"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source",
+                "description": "Speed sensor."
+              },
+              "persistent": {
+                "type": "boolean"
+              },
+              "totalTrip": {
+                "type": "number",
+                "description": "When persistent."
+              }
+            },
+            "required": [
+              "source",
+              "persistent"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "multi_lipo"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sourcesCount": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 4
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Source"
+                },
+                "description": "The LiPo sensors, the first sourcesCount are used.",
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "sourcesCount",
+              "sources"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "percent"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source"
+              },
+              "invert": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "source",
+              "invert"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "power"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "current": {
+                "$ref": "#/$defs/Source"
+              },
+              "voltage": {
+                "$ref": "#/$defs/Source"
+              }
+            },
+            "required": [
+              "current",
+              "voltage"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "function": {
+                    "const": "custom"
+                  }
+                },
+                "required": [
+                  "function"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "firstSource": {
+                "$ref": "#/$defs/Source"
+              },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "$ref": "#/$defs/Source"
+                    },
+                    "function": {
+                      "type": "integer",
+                      "description": "0 = +; 1 = -; 2 = *; 3 = /; 4 = min; 5 = max; 6 = sqrt",
+                      "minimum": 0,
+                      "maximum": 6
+                    }
+                  },
+                  "required": [
+                    "function",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Operations applied after the first source.",
+                "maxItems": 5
+              }
+            },
+            "required": [
+              "firstSource",
+              "operations"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "SensorKey": {
+      "type": "object",
+      "description": "What identifies a sensor: its protocol and its ids in that protocol, or, for a calculated sensor, its function.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Protocol.",
+          "enum": [
+            "sport",
+            "crsf",
+            "diy",
+            "lua",
+            "frsky_d",
+            "ghost",
+            "flysky",
+            "spektrum",
+            "mlink",
+            "hott",
+            "hitec",
+            "calculated"
+          ]
+        },
+        "module": {
+          "type": "integer",
+          "description": "Module: 0 = internal, 1 = external."
+        },
+        "band": {
+          "type": "integer"
+        },
+        "rx": {
+          "type": "integer",
+          "description": "Receiver index."
+        },
+        "subId": {
+          "type": "integer"
+        },
+        "physId": {
+          "type": "integer"
+        },
+        "appId": {
+          "type": "integer"
+        },
+        "frameId": {
+          "type": "integer"
+        },
+        "sensorId": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "address": {
+          "type": "integer"
+        },
+        "function": {
+          "type": "string",
+          "description": "calculated sensors: the function.",
+          "enum": [
+            "consumption",
+            "distance",
+            "trip",
+            "multi_lipo",
+            "percent",
+            "power",
+            "custom"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Source": {
+      "description": "A source: null when there is none, otherwise a reference to a source of the radio.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/SourceRef"
+        }
+      ]
+    },
+    "SourceRef": {
+      "type": "object",
+      "description": "A reference to a source of the radio (stick, switch, channel, sensor...). The member is the index of the source in its category, starting at 0, except for the categories whose members have names (direction, flight, system, system_event, special, gyro_switch), where it is that name.",
+      "properties": {
+        "category": {
+          "type": "string",
+          "description": "The category of the source.",
+          "enum": [
+            "always_on",
+            "direction",
+            "whole_flight_data",
+            "all_timers",
+            "whole_telemetry",
+            "analog",
+            "switch",
+            "switch_position",
+            "six_pos_switch",
+            "function_switch",
+            "logic_switch",
+            "trim",
+            "trim_position",
+            "channel",
+            "var",
+            "gyro",
+            "gyro_switch",
+            "trainer",
+            "timer",
+            "telemetry_sensor",
+            "telemetry_sensor_alive",
+            "flight_mode",
+            "flight",
+            "system",
+            "system_event",
+            "special",
+            "lua"
+          ]
+        },
+        "member": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "The index of the source in its category, or its name (see the description of the object)."
+        },
+        "options": {
+          "type": "integer",
+          "description": "Options of the source, a bit field which depends on the category (bit 0: inverted). Not written when 0.",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "category",
+        "member"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "direction"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "member": {
+                "enum": [
+                  "DIRECTION_RIGHT",
+                  "DIRECTION_LEFT",
+                  "DIRECTION_TOP",
+                  "DIRECTION_BOTTOM"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "flight"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "member": {
+                "enum": [
+                  "FLIGHT_CURRENT_MODE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "system"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "member": {
+                "enum": [
+                  "SYSTEM_MAIN_VOLTAGE",
+                  "SYSTEM_RTC_VOLTAGE",
+                  "SYSTEM_INTERNAL_CLOCK",
+                  "SYSTEM_INTERNAL_GPS",
+                  "SYSTEM_RAM_AVAILABLE",
+                  "SYSTEM_RUNTIME"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "system_event"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "member": {
+                "enum": [
+                  "SYSTEM_EVENT_THROTTLE_HOLD",
+                  "SYSTEM_EVENT_THROTTLE_CUT",
+                  "SYSTEM_EVENT_THROTTLE_ACTIVE",
+                  "SYSTEM_EVENT_TELEMETRY_ACTIVE",
+                  "SYSTEM_EVENT_RSSI_LOW",
+                  "SYSTEM_EVENT_TRAINER_ACTIVE",
+                  "SYSTEM_EVENT_FLIGHT_RESET",
+                  "SYSTEM_EVENT_THROTTLE_DEAD_BAND"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "special"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "member": {
+                "enum": [
+                  "SPECIAL_VALUE_MAX",
+                  "SPECIAL_VALUE_ZERO",
+                  "SPECIAL_VALUE_MIN"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "gyro_switch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "member": {
+                "enum": [
+                  "GYRO_SWITCH_LEFT",
+                  "GYRO_SWITCH_RIGHT",
+                  "GYRO_SWITCH_UP",
+                  "GYRO_SWITCH_DOWN"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SpecialFunction": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "type": "boolean"
+        },
+        "activeCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "key": {
+          "type": "string",
+          "enum": [
+            "reset",
+            "screenshot",
+            "set_failsafe",
+            "play_audio",
+            "play_haptic",
+            "write_logs",
+            "play_text",
+            "go_to_screen",
+            "lock_touchscreen",
+            "load_model",
+            "play_vario"
+          ]
+        }
+      },
+      "required": [
+        "activeCondition",
+        "enable",
+        "key"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "reset"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source",
+                "description": "What is reset (flight data, timers, telemetry, a timer, a sensor...)."
+              }
+            },
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "screenshot"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "pngFormat": {
+                "type": "boolean",
+                "description": "PNG instead of BMP."
+              }
+            },
+            "required": [
+              "pngFormat"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "set_failsafe"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "module": {
+                "type": "integer",
+                "description": "Module: 0 = internal, 1 = external.",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "module"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "play_audio"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repeat": {
+                "type": "integer",
+                "description": "Repeat interval, 0 = no repeat."
+              },
+              "skipOnModelLoad": {
+                "type": "integer",
+                "description": "Skip when the model is loaded."
+              },
+              "priority": {
+                "type": "integer",
+                "description": "Priority."
+              },
+              "resetCondition": {
+                "$ref": "#/$defs/Condition"
+              },
+              "voice": {
+                "type": "integer",
+                "description": "Voice."
+              },
+              "elements": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/PlayAudioElement"
+                },
+                "description": "The audio sequence."
+              }
+            },
+            "required": [
+              "elements",
+              "priority",
+              "repeat",
+              "resetCondition",
+              "skipOnModelLoad",
+              "voice"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "play_haptic"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repeat": {
+                "type": "integer",
+                "description": "Repeat interval, 0 = no repeat."
+              },
+              "skipOnModelLoad": {
+                "type": "integer",
+                "description": "Skip when the model is loaded."
+              },
+              "priority": {
+                "type": "integer",
+                "description": "Priority."
+              },
+              "pattern": {
+                "type": "integer"
+              },
+              "strength": {
+                "type": "integer"
+              },
+              "select": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern",
+              "priority",
+              "repeat",
+              "select",
+              "skipOnModelLoad",
+              "strength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "write_logs"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "writeSticksAndPots": {
+                "type": "boolean"
+              },
+              "writeSwitches": {
+                "type": "boolean"
+              },
+              "writeLogicSwitches": {
+                "type": "boolean"
+              },
+              "writeChannels": {
+                "type": "boolean"
+              },
+              "writeInterval": {
+                "type": "integer",
+                "description": "Interval."
+              }
+            },
+            "required": [
+              "writeChannels",
+              "writeInterval",
+              "writeLogicSwitches",
+              "writeSticksAndPots",
+              "writeSwitches"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "play_text"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "repeat": {
+                "type": "integer",
+                "description": "Repeat interval, 0 = no repeat."
+              },
+              "skipOnModelLoad": {
+                "type": "integer",
+                "description": "Skip when the model is loaded."
+              },
+              "priority": {
+                "type": "integer",
+                "description": "Priority."
+              },
+              "text": {
+                "type": "string",
+                "description": "Text to speak."
+              }
+            },
+            "required": [
+              "priority",
+              "repeat",
+              "skipOnModelLoad",
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "go_to_screen"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "screen": {
+                "$ref": "#/$defs/ScreenRef"
+              }
+            },
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "lock_touchscreen"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "load_model"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Model file."
+              },
+              "confirmation": {
+                "type": "integer",
+                "description": "Confirmation."
+              }
+            },
+            "required": [
+              "confirmation",
+              "path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "play_vario"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source"
+              },
+              "range": {
+                "$ref": "#/$defs/Range",
+                "description": "Range."
+              },
+              "center": {
+                "$ref": "#/$defs/Range",
+                "description": "Silent zone."
+              },
+              "centerSilent": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "center",
+              "centerSilent",
+              "range",
+              "source"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "description": "A special function of the model (the global ones are part of the radio settings, not of the model)."
+    },
+    "Timer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "mode": {
+          "type": "integer",
+          "description": "0 = up; 1 = down",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "persistent": {
+          "type": "integer",
+          "description": "Persistent: the value is kept when the radio is switched off.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "startValue": {
+          "type": "integer",
+          "description": "Start value, seconds."
+        },
+        "alarmValue": {
+          "type": "integer",
+          "description": "Alarm value, seconds."
+        },
+        "startCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "customStopCondition": {
+          "type": "integer",
+          "description": "A stop condition is used.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stopCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "resetCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "countingSource": {
+          "$ref": "#/$defs/OptionalValue",
+          "description": "Counting speed source."
+        },
+        "audioActions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "countdown_value",
+                  "countdown_beep",
+                  "play_file",
+                  "play_value"
+                ]
+              },
+              "start": {
+                "type": "integer",
+                "description": "Starts at this value, seconds."
+              },
+              "step": {
+                "type": "integer",
+                "description": "Every, seconds."
+              },
+              "filename": {
+                "type": "string",
+                "description": "play_file only: the audio file."
+              },
+              "haptic": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "start",
+              "step",
+              "haptic"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "play_file"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "filename"
+              ]
+            }
+          },
+          "description": "Audio announcements."
+        }
+      },
+      "required": [
+        "alarmValue",
+        "audioActions",
+        "countingSource",
+        "customStopCondition",
+        "mode",
+        "name",
+        "persistent",
+        "resetCondition",
+        "startCondition",
+        "startValue",
+        "stopCondition"
+      ],
+      "additionalProperties": false
+    },
+    "TrainerChannelIn": {
+      "type": "object",
+      "properties": {
+        "calculationMode": {
+          "type": "integer",
+          "description": "0 = off; 1 = add; 2 = replace",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "weight": {
+          "type": "integer",
+          "description": "Weight, %."
+        },
+        "destination": {
+          "$ref": "#/$defs/Source",
+          "description": "The control replaced by this trainer channel."
+        },
+        "activeCondition": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "activeCondition",
+        "calculationMode",
+        "destination",
+        "weight"
+      ],
+      "additionalProperties": false
+    },
+    "TrainerIn": {
+      "type": "object",
+      "description": "Trainer master: the channels received from the student radio.",
+      "properties": {
+        "activeCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrainerChannelIn"
+          }
+        }
+      },
+      "required": [
+        "activeCondition",
+        "channels"
+      ],
+      "additionalProperties": false
+    },
+    "TrainerOut": {
+      "type": "object",
+      "description": "Trainer slave: the channels sent to the master radio.",
+      "properties": {
+        "channelsStart": {
+          "type": "integer",
+          "description": "First channel, starting at 0."
+        },
+        "channelsCount": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "channelsCount",
+        "channelsStart"
+      ],
+      "additionalProperties": false
+    },
+    "Trim": {
+      "type": "object",
+      "description": "A trim (the trims list follows the order of the trims of the radio).",
+      "properties": {
+        "range": {
+          "type": "integer",
+          "description": "Trim range, %."
+        },
+        "step": {
+          "type": "integer",
+          "description": "0 = disabled; 1 = extra fine; 2 = fine; 3 = medium; 4 = coarse; 5 = exponential; 6 = custom",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "mode": {
+          "type": "integer",
+          "description": "0 = simple; 1 = one value per flight mode; 2 = custom; 3 = off",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "customStep": {
+          "type": "integer",
+          "description": "Step when step is custom."
+        },
+        "defaultValue": {
+          "type": "integer",
+          "description": "Default value."
+        },
+        "playAudio": {
+          "type": "boolean",
+          "description": "Audio feedback."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrimLine"
+          },
+          "description": "custom mode: the trim lines."
+        }
+      },
+      "required": [
+        "customStep",
+        "defaultValue",
+        "lines",
+        "mode",
+        "playAudio",
+        "range",
+        "step"
+      ],
+      "additionalProperties": false
+    },
+    "TrimLine": {
+      "type": "object",
+      "properties": {
+        "activeCondition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "value": {
+          "type": "integer",
+          "description": "Trim value."
+        },
+        "mode": {
+          "type": "integer",
+          "description": "0 = unplugged; 1 = normal; 2 = equal to the default value; 3 = offset over the default value; 4 = equal to line 1",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "activeCondition",
+        "mode",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Value": {
+      "description": "A value which can be either a constant (a number) or taken from a source (a variable, a channel...).",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/SourceRef"
+        }
+      ]
+    },
+    "Var": {
+      "type": "object",
+      "description": "A variable.",
+      "properties": {
+        "key": {
+          "type": "integer",
+          "description": "Internal key."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "comment": {
+          "type": "string"
+        },
+        "values": {
+          "$ref": "#/$defs/MultiRate",
+          "description": "The value of the variable (0.1 precision: 1000 = 100.0)."
+        },
+        "min": {
+          "$ref": "#/$defs/Value",
+          "description": "Minimum (0.1 precision)."
+        },
+        "max": {
+          "$ref": "#/$defs/Value",
+          "description": "Maximum (0.1 precision)."
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/Condition"
+              },
+              "function": {
+                "type": "integer",
+                "description": "0 = set; 1 = +; 2 = -; 3 = *; 4 = /; 5 = %; 6 = min; 7 = max; 8 = repurpose trim",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "source": {
+                "$ref": "#/$defs/Source"
+              },
+              "step": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "condition",
+              "function",
+              "source",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Actions which change the value of the variable."
+        }
+      },
+      "required": [
+        "actions",
+        "comment",
+        "key",
+        "max",
+        "min",
+        "name",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "Widget": {
+      "type": "object",
+      "description": "A widget. Its key is a native widget name, or the key of a Lua widget. The other properties depend on the widget (an empty object for an empty slot).",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "none, bitmap, source, timer_logs, gps_map, lipo, channels, line_chart, text, or the key of a Lua widget."
+        },
+        "title": {
+          "type": "boolean",
+          "description": "Title displayed."
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "type": {
+          "type": "string",
+          "description": "bitmap: the model bitmap, or a user one.",
+          "enum": [
+            "model",
+            "user"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "bitmap: the user bitmap."
+        },
+        "reversedOrder": {
+          "type": "boolean",
+          "description": "timer_logs."
+        },
+        "minLatitude": {
+          "type": "number",
+          "description": "gps_map."
+        },
+        "maxLatitude": {
+          "type": "number",
+          "description": "gps_map."
+        },
+        "minLongitude": {
+          "type": "number",
+          "description": "gps_map."
+        },
+        "maxLongitude": {
+          "type": "number",
+          "description": "gps_map."
+        },
+        "background": {
+          "type": "string",
+          "description": "gps_map."
+        },
+        "voltageWarning": {
+          "type": "integer",
+          "description": "lipo: warning voltage, 0.01 V."
+        },
+        "isVertical": {
+          "type": "boolean",
+          "description": "channels."
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "channels: the channels displayed."
+        },
+        "pauseCondition": {
+          "$ref": "#/$defs/Condition",
+          "description": "line_chart."
+        },
+        "interval": {
+          "type": "integer",
+          "description": "line_chart."
+        },
+        "inverted": {
+          "type": "boolean",
+          "description": "line_chart."
+        },
+        "autoRange": {
+          "type": "boolean",
+          "description": "line_chart."
+        },
+        "minValue": {
+          "type": "number",
+          "description": "line_chart, when not autoRange."
+        },
+        "maxValue": {
+          "type": "number",
+          "description": "line_chart, when not autoRange."
+        },
+        "filePath": {
+          "type": "string",
+          "description": "text: the file displayed."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

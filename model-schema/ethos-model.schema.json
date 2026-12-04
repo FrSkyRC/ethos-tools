@@ -90,18 +90,19 @@
         },
         "settingsType": {
           "type": "string",
+          "description": "Which trainer settings the link holds.",
           "enum": [
-            "trainer_master",
-            "trainer_slave"
+            "trainer_in",
+            "trainer_out"
           ]
         },
         "trainerIn": {
           "$ref": "#/$defs/TrainerIn",
-          "description": "When settingsType is trainer_master."
+          "description": "When settingsType is trainer_in."
         },
         "trainerOut": {
           "$ref": "#/$defs/TrainerOut",
-          "description": "When settingsType is trainer_slave."
+          "description": "When settingsType is trainer_out."
         }
       },
       "required": [
@@ -124,16 +125,17 @@
         },
         "settingsType": {
           "type": "string",
+          "description": "Which trainer settings the link holds.",
           "enum": [
             "trainer_in",
             "trainer_out"
           ]
         },
-        "trainer_in": {
+        "trainerIn": {
           "$ref": "#/$defs/TrainerIn",
           "description": "When settingsType is trainer_in."
         },
-        "trainer_out": {
+        "trainerOut": {
           "$ref": "#/$defs/TrainerOut",
           "description": "When settingsType is trainer_out."
         }
@@ -176,19 +178,19 @@
         },
         "settingsType": {
           "type": "string",
-          "description": "The trainer settings kept, even when mode is not a trainer one.",
+          "description": "Which trainer settings the link holds.",
           "enum": [
-            "trainerIn",
-            "trainerOut"
+            "trainer_in",
+            "trainer_out"
           ]
         },
         "trainerIn": {
           "$ref": "#/$defs/TrainerIn",
-          "description": "When settingsType is trainerIn."
+          "description": "When settingsType is trainer_in."
         },
         "trainerOut": {
           "$ref": "#/$defs/TrainerOut",
-          "description": "When settingsType is trainerOut."
+          "description": "When settingsType is trainer_out."
         }
       },
       "required": [
@@ -202,13 +204,14 @@
       "items": {
         "type": "string",
         "enum": [
+          "trainer_cable",
           "trainer_jack",
           "bluetooth",
           "external_module",
           "sport_connector"
         ]
       },
-      "description": "The trainer links used."
+      "description": "The trainer links used (trainer_jack is the name of the trainer cable written by older firmwares)."
     },
     "aileronsCount": {
       "type": "integer",

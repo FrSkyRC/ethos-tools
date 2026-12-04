@@ -637,6 +637,13 @@ defs["GlassesScreen"] = obj({
 
 # ---------------------------------------------------------------- model
 
+# The trainer settings of a link (S.Port connector, trainer cable, Bluetooth)
+TRAINER_SETTINGS = {
+    "settingsType": string("Which trainer settings the link holds.", ["trainer_in", "trainer_out"]),
+    "trainerIn": ref("TrainerIn", "When settingsType is trainer_in."),
+    "trainerOut": ref("TrainerOut", "When settingsType is trainer_out."),
+}
+
 model = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Ethos model",
@@ -660,27 +667,20 @@ model = {
             "mode": string(enum=["none", "telemetry_forward_fbus", "sbus_out", "sbus_in", "telemetry_sport", "ghost",
                                  "multimodule", "crsf", "lua_serial", "sport_sensor", "fbus_sensor"]),
             "powerCondition": ref("Condition"),
-            "settingsType": string(enum=["trainer_master", "trainer_slave"]),
-            "trainerIn": ref("TrainerIn", "When settingsType is trainer_master."),
-            "trainerOut": ref("TrainerOut", "When settingsType is trainer_slave."),
+            **TRAINER_SETTINGS,
         }, required=["mode", "powerCondition"], description="The S.Port connector."),
         "trainerCable": obj({
             "mode": string(enum=["none", "slave", "master"]),
-            "settingsType": string(enum=["trainer_in", "trainer_out"]),
-            "trainer_in": ref("TrainerIn", "When settingsType is trainer_in."),
-            "trainer_out": ref("TrainerOut", "When settingsType is trainer_out."),
+            **TRAINER_SETTINGS,
         }, required=["mode"], description="The trainer port."),
         "bluetooth": obj({
             "mode": string(enum=["none", "telemetry", "trainer_master", "trainer_slave", "activelook_glasses"]),
             "lastConnection": obj({"address": ref("BluetoothAddress"), "name": string()},
                                   description="The last connected device."),
-            "settingsType": string("The trainer settings kept, even when mode is not a trainer one.",
-                                   ["trainerIn", "trainerOut"]),
-            "trainerIn": ref("TrainerIn", "When settingsType is trainerIn."),
-            "trainerOut": ref("TrainerOut", "When settingsType is trainerOut."),
+            **TRAINER_SETTINGS,  # kept even when mode is not a trainer one
         }, required=["mode", "lastConnection"], description="Bluetooth."),
-        "trainer": array(string(enum=["trainer_jack", "bluetooth", "external_module", "sport_connector"]),
-                         "The trainer links used."),
+        "trainer": array(string(enum=["trainer_cable", "trainer_jack", "bluetooth", "external_module", "sport_connector"]),
+                         "The trainer links used (trainer_jack is the name of the trainer cable written by older firmwares)."),
         "aileronsCount": integer("plane / glider."), "flapsCount": integer("plane / glider."),
         "ruddersCount": integer("plane / glider / heli."), "elevatorsCount": integer("plane / glider."),
         "tailType": integer("plane / glider."),

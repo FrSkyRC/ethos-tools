@@ -23,7 +23,7 @@ except:
 
 
 TOOLS_DIR = os.path.dirname(os.path.realpath(__file__))
-AUDIO_DIR = os.path.abspath(os.path.join(TOOLS_DIR, "../audio"))
+AUDIO_DIR = os.getcwd()
 
 
 def extract_csv(path):
@@ -167,9 +167,10 @@ def main():
     parser = argparse.ArgumentParser(description="Build Ethos audio packs")
     parser.add_argument("-p", "--packs", action="append", help="packs", required=True)
     parser.add_argument('--recreate-cache', action="store_true", help="Recreate files cache")
+    parser.add_argument('--only-missing', action="store_true", help="Only build missing audio files")
     args = parser.parse_args()
 
-    packs = json.loads(open('audio_packs.json').read())
+    packs = json.loads(open(os.path.join(TOOLS_DIR, 'audio_packs.json')).read())
     for key in (packs.keys() if "ALL" in args.packs else args.packs):
         if key not in packs.keys():
             print("Unknown pack %s, supported packs: %r" % (key, list(packs.keys())))
@@ -180,7 +181,7 @@ def main():
         os.chdir(os.path.join(AUDIO_DIR, key))
         pack = packs[key]
         csv = os.path.join(AUDIO_DIR, language, "%s.csv" % language)
-        build(pack["engine"], pack["voice"], pack.get("speed", 1.0), pack.get("silence", False), csv, "/var/cache/ethos", only_missing=False, recreate_cache=args.recreate_cache)
+        build(pack["engine"], pack["voice"], pack.get("speed", 1.0), pack.get("silence", False), csv, "/var/cache/ethos", only_missing=args.only_missing, recreate_cache=args.recreate_cache)
 
 
 if __name__ == "__main__":

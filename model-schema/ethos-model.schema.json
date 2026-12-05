@@ -4442,10 +4442,12 @@
                 "maximum": 8
               },
               "source": {
-                "$ref": "#/$defs/Source"
+                "$ref": "#/$defs/OptionalValue",
+                "description": "The operand: a constant (0.1 precision: 1000 = 100.0) or a source. repurpose trim: the trim, null when there is none."
               },
               "step": {
-                "type": "integer"
+                "$ref": "#/$defs/Value",
+                "description": "repurpose trim: the step of the trim, a constant (0.1 precision: 10 = 1.0) or a source. Written for every function."
               }
             },
             "required": [

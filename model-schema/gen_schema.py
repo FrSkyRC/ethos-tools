@@ -404,8 +404,10 @@ defs["Var"] = obj({
         "condition": ref("Condition"),
         "function": integer(enum_doc({0: "set", 1: "+", 2: "-", 3: "*", 4: "/", 5: "%", 6: "min", 7: "max",
                                       8: "repurpose trim"}), 0, 8),
-        "source": ref("Source"),
-        "step": integer(),
+        "source": ref("OptionalValue", "The operand: a constant (0.1 precision: 1000 = 100.0) or a source. "
+                                       "repurpose trim: the trim, null when there is none."),
+        "step": ref("Value", "repurpose trim: the step of the trim, a constant (0.1 precision: 10 = 1.0) or a source. "
+                             "Written for every function."),
     }), "Actions which change the value of the variable."),
 }, description="A variable.")
 

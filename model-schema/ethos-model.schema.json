@@ -65,6 +65,14 @@
     "throttleDeadBand": {
       "type": "integer"
     },
+    "expoFormula": {
+      "type": "string",
+      "description": "The formula of the expos (inputs, mixes and curves), since Ethos 27.",
+      "enum": [
+        "ethos",
+        "spektrum"
+      ]
+    },
     "sportConnector": {
       "type": "object",
       "description": "The S.Port connector.",

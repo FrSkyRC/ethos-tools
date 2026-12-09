@@ -665,6 +665,8 @@ model = {
         "enginesCount": integer("Number of motors."),
         "adcFilter": string("ADC filter.", ["global", "off", "on"]),
         "throttleDeadBand": integer(),
+        "expoFormula": string("The formula of the expos (inputs, mixes and curves), since Ethos 27.",
+                              ["ethos", "spektrum"]),
         "sportConnector": obj({
             "mode": string(enum=["none", "telemetry_forward_fbus", "sbus_out", "sbus_in", "telemetry_sport", "ghost",
                                  "multimodule", "crsf", "lua_serial", "sport_sensor", "fbus_sensor"]),

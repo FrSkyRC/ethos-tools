@@ -102,6 +102,7 @@ function wrapSimulator(Module) {
     reload: w('reload', null, ['boolean']),
     reloadScripts: w('reloadScripts', null),
     writeDefaultSettingsAndModel: w('writeDefaultSettingsAndModel', null),
+    setVirtualTime: w('setVirtualTime', 'boolean', ['boolean']),
     // Touch screen and rotary encoder
     onMouseDown: w('onMouseDown', null, ['number', 'number']),
     onMouseUp: w('onMouseUp', null, ['number', 'number']),
@@ -199,6 +200,25 @@ if (!Module.FS.analyzePath('/persist/X20RS').exists) {
   sim.writeDefaultSettingsAndModel();
 }
 sim.start();
+```
+
+#### `setVirtualTime(enabled)` → `bool`
+
+Since Ethos 26.2.x. Runs the firmware on a virtual clock instead of the real one, so that a macro gives the same result (the same screenshots) on any machine. Call it before `start()`: afterwards it is refused and returns `false`. `enabled` (`bool`): `true` for the virtual time.
+
+With virtual time:
+
+- the firmware tasks (UI, mixer, audio, timer, macro...) run one at a time, in a fixed order, as on the single core of the radio;
+- the firmware clock only advances when all the tasks wait, then jumps to the end of the shortest wait: a `simulator.sleep(10)` in a macro is 10 s for the firmware, but only takes the real time the tasks need for their work during those 10 s;
+- time stops at 5 s, once the radio has started, until the first macro starts (`startMacro()`): the macro always starts in the same state, whatever the real time the host took to start it. Until then, the remote control commands wait for that macro, so the virtual time is meant for macros, not for an interactive use;
+- after the first macro, the firmware runs as fast as the machine can, not at the real speed;
+- the browser plays no sound: the audio buffers are consumed at the speed of the virtual clock;
+- while a macro is paused (`pauseMacro()`, a breakpoint) or the simulator is paused, time stops.
+
+```javascript
+sim.setVirtualTime(true);
+sim.start();
+sim.startMacro('/macros/screenshots.lua', false);
 ```
 
 ### Touch screen and rotary encoder

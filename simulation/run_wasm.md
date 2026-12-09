@@ -10,7 +10,7 @@ A small Node.js runner for executing the Ethos simulator's **WebAssembly** (Emsc
 ## Usage
 
 ```text
-node run_wasm.js <simulator.js> [--root-directory DIR] [--macro path[.lua]] [--macro-timeout MS] [--serve [--port N] [--shots-dir DIR]]
+node run_wasm.js <simulator.js> [--root-directory DIR] [--macro path[.lua]] [--macro-timeout MS] [--virtual-time] [--serve [--port N] [--shots-dir DIR]]
 node run_wasm.js --radio RADIO [--release TAG] [...the same options]
 node run_wasm.js --list-simulators [--radio PATTERN] [--release TAG]
 node run_wasm.js <command> [args] [--port N]
@@ -35,6 +35,7 @@ The code is in `simulators.js`, shared with [`mcp_server.js`](mcp_server.md) (`l
 | `--root-directory DIR` | Mounts `DIR` (the host's real filesystem, via `NODEFS`) at the current model's location in the simulator's virtual filesystem. If omitted, an in-memory `MEMFS` (not persisted) is used instead. |
 | `--macro path[.lua]`, `--exec path[.lua]` | Path to a Lua macro to run automatically once the simulator has started. The script starts it (`startMacro(path, false)`), then waits for it to finish before exiting. |
 | `--macro-timeout MS` | Maximum delay (in ms) tolerated for the macro to finish. If exceeded, the script fails with a timeout error. Without this option, the wait is unbounded. |
+| `--virtual-time` | Runs the firmware on its virtual time (simulators from Ethos 26.2.x, see [Virtual time](#virtual-time---virtual-time)). Not with `--serve`. |
 | `--serve` | Keeps the simulator running after start (and after `--macro`, if given) and accepts commands on `http://127.0.0.1:PORT`. See [Interactive mode](#interactive-mode---serve). |
 | `--port N` | Port for `--serve` and for client commands (default `8765`). |
 | `--shots-dir DIR` | Default folder for `screenshot` files (default `./screenshots`). |
@@ -44,15 +45,27 @@ The code is in `simulators.js`, shared with [`mcp_server.js`](mcp_server.md) (`l
 
 1. Loads and instantiates the simulator module (`simulator.js`), passing it `print`/`printErr` redirected to stdout/stderr.
 2. Creates `/persist` as well as the current model's directory in the simulator's virtual filesystem, then mounts either `--root-directory` (NODEFS) or a `MEMFS` by default.
-3. Starts the simulator (`start`).
+3. Starts the simulator (`start`), on its virtual time with `--virtual-time`.
 4. If `--macro` is given, runs the macro and waits for it to finish (see `--macro-timeout`).
 5. Exits with code `0` on success, or, with `--serve`, keeps running until the `quit` command.
+
+## Virtual time (`--virtual-time`)
+
+By default the simulator follows the real clock, and its tasks (UI, mixer, audio, timer, macro...) run in parallel threads: what a macro shows at a given moment depends on the speed and the load of the machine, and a `simulator.sleep()` lasts as long in real time.
+
+With `--virtual-time`, `run_wasm.js` calls `setVirtualTime(true)` before `start()`:
+
+- the tasks run one at a time, in a fixed order, as on the single core of the radio;
+- the clock of the firmware only advances when all the tasks wait, and then jumps to the end of the shortest wait: `simulator.sleep(10)` is 10 s for the firmware, but only takes the real time the tasks need for their work during those 10 s;
+- the first macro always starts at 5 s of firmware time, whatever the real time the start took.
+
+The same macro then gives the same screenshots in every run, on any machine, usually several times faster than in real time. Simulators without virtual time (before 26.2.x) print a warning and run on the real clock. Not available with `--serve`: time would stand still until a macro starts.
 
 ## Exit codes
 
 - `0` — completed successfully.
 - `1` — unhandled error during execution (see the message printed to stderr), e.g. a macro timeout.
-- `2` — missing `<simulator.js>` positional argument.
+- `2` — missing `<simulator.js>` positional argument, unknown option, or `--virtual-time` with `--serve`.
 - `-1` — the directory passed to `--root-directory` doesn't exist.
 
 ## Examples

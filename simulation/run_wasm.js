@@ -143,7 +143,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 function printUsage() {
   process.stderr.write([
     'Usage:',
-    '  node run_wasm.js <simulator.js> [--root-directory DIR] [--macro path[.lua]] [--macro-timeout MS]',
+    '  node run_wasm.js <simulator.js> [--root-directory DIR] [--macro path[.lua]] [--macro-timeout MS] [--virtual-time]',
+    '      --virtual-time: the firmware on its virtual time (see run_wasm.md), not with --serve',
     '  node run_wasm.js <simulator.js> --serve [--port N] [--shots-dir DIR] [--root-directory DIR] [--macro ...]',
     '  node run_wasm.js --radio RADIO [--release TAG] ... (instead of <simulator.js>)',
     '      The simulator of RADIO (X20S, X20S-FLEX, X18-EU...) of a release on GitHub (TAG, the latest',
@@ -174,16 +175,18 @@ function printUsage() {
 
 function parseArgs(argv) {
   const opts = {
-    macro: null, macroTimeout: null,
+    macro: null, macroTimeout: null, virtualTime: false,
     rootDirectory: null,
     serve: false, port: DEFAULT_PORT, shotsDir: path.resolve('screenshots'),
   }
   const positional = []
+  const unknownOptions = []
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--help' || a === '-h') { printUsage(); process.exit(0) }
     else if (a === '--macro' || a === '--exec') opts.macro = argv[++i]
     else if (a === '--macro-timeout') opts.macroTimeout = parseInt(argv[++i], 10)
+    else if (a === '--virtual-time') opts.virtualTime = true
     else if (a === '--root-directory') opts.rootDirectory = argv[++i]
     else if (a === '--serve') opts.serve = true
     else if (a === '--port') opts.port = parseInt(argv[++i], 10)
@@ -191,10 +194,27 @@ function parseArgs(argv) {
     else if (a === '--radio') opts.radio = argv[++i]
     else if (a === '--release') opts.release = argv[++i]
     else if (a === '--list-simulators') opts.listSimulators = true
-    else positional.push(a)
+    else {
+      if (a.startsWith('--')) unknownOptions.push(a)
+      positional.push(a)
+    }
+  }
+  // An option this version does not know (e.g. one added by a later version)
+  // must not be silently ignored. The arguments of the client commands (a
+  // text to type...) may start with --
+  if (unknownOptions.length && !Object.prototype.hasOwnProperty.call(CLIENT_COMMANDS, positional[0])) {
+    console.error(`Unknown option: ${ unknownOptions.join(' ') }`)
+    printUsage()
+    process.exit(2)
   }
   if (positional.length < 1 && !opts.radio && !opts.listSimulators) {
     printUsage()
+    process.exit(2)
+  }
+  if (opts.virtualTime && opts.serve) {
+    // Time would stand still until a macro starts, then run as fast as the
+    // machine can: nothing to operate interactively
+    console.error('--virtual-time cannot be used with --serve')
     process.exit(2)
   }
   opts.positional = positional
@@ -299,6 +319,19 @@ async function startSimulator(opts, moduleArg, beforeStart) {
   }
 
   if (beforeStart) beforeStart(Module, mountPoint)
+
+  // Virtual time (from Ethos 26.2.x): the tasks of the firmware run one at a
+  // time and its clock only advances when all of them wait. A macro then gives
+  // the same result on any machine, and simulator.sleep() costs no real time.
+  // Only before start()
+  if (opts.virtualTime) {
+    if (typeof Module._setVirtualTime === 'function') {
+      Module._setVirtualTime(1)
+    } else {
+      console.error('--virtual-time: this simulator has no virtual time, it runs on the real clock')
+    }
+  }
+
   Module.ccall('start', null, [], [])
 
   await sleep(500)

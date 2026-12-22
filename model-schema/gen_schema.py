@@ -106,15 +106,13 @@ SOURCE_CATEGORIES = [
 ]
 
 NAMED_MEMBERS = {
-    "direction": ["DIRECTION_RIGHT", "DIRECTION_LEFT", "DIRECTION_TOP", "DIRECTION_BOTTOM"],
-    "flight": ["FLIGHT_CURRENT_MODE"],
-    "system": ["SYSTEM_MAIN_VOLTAGE", "SYSTEM_RTC_VOLTAGE", "SYSTEM_INTERNAL_CLOCK", "SYSTEM_INTERNAL_GPS",
-               "SYSTEM_RAM_AVAILABLE", "SYSTEM_RUNTIME"],
-    "system_event": ["SYSTEM_EVENT_THROTTLE_HOLD", "SYSTEM_EVENT_THROTTLE_CUT", "SYSTEM_EVENT_THROTTLE_ACTIVE",
-                     "SYSTEM_EVENT_TELEMETRY_ACTIVE", "SYSTEM_EVENT_RSSI_LOW", "SYSTEM_EVENT_TRAINER_ACTIVE",
-                     "SYSTEM_EVENT_FLIGHT_RESET", "SYSTEM_EVENT_THROTTLE_DEAD_BAND"],
-    "special": ["SPECIAL_VALUE_MAX", "SPECIAL_VALUE_ZERO", "SPECIAL_VALUE_MIN"],
-    "gyro_switch": ["GYRO_SWITCH_LEFT", "GYRO_SWITCH_RIGHT", "GYRO_SWITCH_UP", "GYRO_SWITCH_DOWN"],
+    "direction": ["right", "left", "top", "bottom"],
+    "flight": ["current_mode"],
+    "system": ["main_voltage", "rtc_voltage", "internal_clock", "internal_gps", "ram_available", "runtime"],
+    "system_event": ["throttle_hold", "throttle_cut", "throttle_active", "telemetry_active", "rssi_low",
+                     "trainer_active", "flight_reset", "throttle_dead_band"],
+    "special": ["max", "zero", "min"],
+    "gyro_switch": ["left", "right", "up", "down"],
 }
 
 defs = {}
